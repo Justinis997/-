@@ -1,6 +1,6 @@
-import { PHOTO_DATA } from './photo-data.js';
+import { PHOTO_COUNT, LATEST_PHOTOS } from './home-photos.js';
 import { ESSAY_DATA } from './essay-data.js';
-import { bindDialogInteractions, normalizeIndex, onReady } from './ui.js?v=lightbox-nav-20260915';
+import { bindDialogInteractions, normalizeIndex, onReady } from './ui.js';
 
 const hierarchyClasses = [
   'latest-photo--primary',
@@ -13,7 +13,7 @@ let activePhotoIndex = 0;
 let returnFocus = null;
 
 const updateTotals = Object.freeze({
-  photography: PHOTO_DATA.length,
+  photography: PHOTO_COUNT,
   essays: ESSAY_DATA.length,
 });
 
@@ -56,7 +56,7 @@ export function initUpdateCounters() {
   };
 
   const reduceMotion = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-  if (reduceMotion || !('IntersectionObserver' in globalThis)) {
+  if (reduceMotion || globalThis.performance?.now() > 1100 || !('IntersectionObserver' in globalThis)) {
     showFinalCounts();
     return;
   }
@@ -132,9 +132,9 @@ export function renderLatestPhotos(photos) {
       figure.className = `latest-photo ${hierarchyClasses[index]}`;
 
       const image = document.createElement('img');
-      image.src = photo.thumbnailSrc;
       image.alt = photo.alt;
-      image.loading = index === 0 ? 'eager' : 'lazy';
+      image.loading = 'lazy';
+      image.src = photo.thumbnailSrc;
 
       const fallback = document.createElement('span');
       fallback.className = 'photo-fallback';
@@ -171,6 +171,6 @@ export function initHomeLightbox() {
 
 onReady(() => {
   initUpdateCounters();
-  renderLatestPhotos(PHOTO_DATA);
+  renderLatestPhotos(LATEST_PHOTOS);
   initHomeLightbox();
 });

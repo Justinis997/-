@@ -352,7 +352,7 @@ test('homepage latest news shows aligned update totals and the current activity'
   assert.doesNotMatch(css, /\.news-panel--activity\s*{[^}]*border/s);
   assert.doesNotMatch(css, /\.update-count\s*{[^}]*border/s);
   assert.match(css, /@media \(max-width:\s*640px\)[\s\S]*?\.news-overview\s*{[^}]*grid-template-columns:\s*1fr/s);
-  assert.match(javascript, /photography:\s*PHOTO_DATA\.length/);
+  assert.match(javascript, /photography:\s*PHOTO_COUNT/);
   assert.match(javascript, /essays:\s*ESSAY_DATA\.length/);
   assert.match(javascript, /IntersectionObserver/);
   assert.match(javascript, /prefers-reduced-motion:\s*reduce/);
@@ -655,4 +655,15 @@ test('mobile navigation closes with Escape and returns focus to its trigger', ()
   const site = read('assets/js/site.js');
   assert.match(site, /event\.key === 'Escape' && menuButton\.getAttribute\('aria-expanded'\) === 'true'/);
   assert.match(site, /closeMenu\(true\);/);
+});
+
+test('home preview and static totals match the published collections', async () => {
+  const { PHOTO_DATA } = await import('../assets/js/photo-data.js');
+  const { PHOTO_COUNT, LATEST_PHOTOS } = await import('../assets/js/home-photos.js');
+  assert.equal(PHOTO_COUNT, PHOTO_DATA.length);
+  assert.deepEqual(LATEST_PHOTOS, PHOTO_DATA.filter(photo => photo.date).slice(0, 3));
+  const html = read('index.html');
+  assert.ok(html.includes(`data-update-count="photography">${PHOTO_COUNT}</span>`));
+  assert.ok(html.includes(`data-update-count="essays">${ESSAY_DATA.length}</span>`));
+  assert.doesNotMatch(read('assets/js/home.js'), /['"]\.\/photo-data\.js/);
 });

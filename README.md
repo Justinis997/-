@@ -14,14 +14,14 @@
 - 随笔正文保存在 `assets/js/essay-data.js`，随笔页按原始创建日期分年排列，首页自动显示最新三篇。
 - 随笔只发布文字内容，不把备忘录中的图像或图像附件复制到网站。
 
-重新生成网页图片、静态摄影网格和摄影清单前，请确认当前为 macOS 环境并可用系统自带的 `sips`；HEIC 源图还需要 `heif-convert`。同时需安装 Python 3 与 Pillow（仅用于生成纯黑 Logo）。
+重新生成网页图片、静态摄影网格和摄影清单前，请确认当前为 macOS 环境并可用系统自带的 `sips`；HEIC 源图还需要 `heif-convert`。同时需安装 Python 3 与 Pillow（需支持 WebP，用于生成肖像和缩略图）。
 
 摄影源图保持在 `参考/photos/`，部署副本统一为 JPEG：
 
-- `assets/photos/thumbnails/`：最长边 560px、质量 65，用于首页和摄影网格。
+- `assets/photos/thumbnails/`：最长边 560px、质量 70，去除拍摄元数据，用于首页和摄影网格。
 - `assets/photos/full/`：最长边 1400px、质量 68，用于灯箱和无 JavaScript 时的完整图链接。
 
-脚本每次重建上述两个部署目录，并同步更新 `assets/js/photo-data.js` 与 `photography.html` 标记区间内的 217 张静态网格；不会修改 `参考/` 源文件。
+脚本每次重建上述两个部署目录，并同步更新 `assets/js/photo-data.js`、首页精简清单 `assets/js/home-photos.js` 与 `photography.html` 标记区间内的 217 张静态网格；不会修改 `参考/` 源文件。
 
 在已安装全局 Node.js 的普通环境运行：
 

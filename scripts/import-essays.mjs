@@ -105,4 +105,6 @@ const essays = notes
 
 const source = `export const ESSAY_DATA = ${JSON.stringify(essays, null, 2)};\n`;
 await writeFile(outputPath, source, 'utf8');
+const home = await readFile('index.html', 'utf8');
+await writeFile('index.html', home.replace(/(?<=data-update-count="essays">)\d+/, String(essays.length)));
 console.log(`Imported ${essays.length} essays to ${outputPath}`);

@@ -760,6 +760,10 @@ a {
   opacity: .58;
 }
 
+.js .home-card--news {
+  animation: photo-card-rise-in .7s var(--ease-apple) both;
+}
+
 .js .reveal {
   opacity: 0;
   transform: translateY(24px);

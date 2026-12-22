@@ -1,5 +1,5 @@
 import { PHOTO_DATA } from './photo-data.js';
-import { bindDialogInteractions, normalizeIndex, onReady } from './ui.js?v=lightbox-nav-20260915';
+import { bindDialogInteractions, normalizeIndex, onReady } from './ui.js';
 
 let activePhotos = [...PHOTO_DATA];
 let activeIndex = 0;

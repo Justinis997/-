@@ -3,6 +3,9 @@ import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync,
 import { basename, dirname, extname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { writeHomePhotos } from './home-photos.mjs';
+import { resolvePythonBin } from './runtime-paths.mjs';
+
 const PROJECT_ROOT = fileURLToPath(new URL('..', import.meta.url));
 const ROOT = process.env.ASSET_OUTPUT_ROOT || PROJECT_ROOT;
 const SOURCE = process.env.ASSET_SOURCE_ROOT || join(PROJECT_ROOT, '参考');
@@ -55,6 +58,11 @@ mkdirSync(join(ROOT, 'assets/js'), { recursive: true });
 copyFileSync(join(SOURCE, '证件照.png'), join(ROOT, 'assets/images/portrait.png'));
 execFileSync('sips', ['-Z', '1800', join(ROOT, 'assets/images/portrait.png')]);
 
+execFileSync(resolvePythonBin(), ['-c',
+  'from PIL import Image; import sys; Image.open(sys.argv[1]).save(sys.argv[2], quality=85)',
+  join(ROOT, 'assets/images/portrait.png'), join(ROOT, 'assets/images/portrait.webp'),
+]);
+
 const records = [];
 for (const category of CATEGORIES) {
   const sourceDir = join(SOURCE, 'photos', category);
@@ -69,7 +77,6 @@ for (const category of CATEGORIES) {
     const thumbnailFile = join(thumbnailDir, `${id}.jpg`);
     const fullFile = join(fullDir, `${id}.jpg`);
     makeJpeg(sourceFile, fullFile, 1400, 68);
-    makeJpeg(fullFile, thumbnailFile, 560, 65);
     const { width, height } = readDimensions(fullFile);
     const thumbnailSrc = `./${relative(ROOT, thumbnailFile).split('\\').join('/')}`;
     const fullSrc = `./${relative(ROOT, fullFile).split('\\').join('/')}`;
@@ -88,6 +95,10 @@ for (const category of CATEGORIES) {
   }
 }
 
+execFileSync(resolvePythonBin(), [
+  join(PROJECT_ROOT, 'scripts/make-thumbnails.py'), join(ROOT, 'assets/photos'),
+]);
+
 records.sort((a, b) => {
   if (a.date && b.date) return b.date.localeCompare(a.date);
   if (a.date) return -1;
@@ -99,6 +110,13 @@ writeFileSync(
   join(ROOT, 'assets/js/photo-data.js'),
   `export const PHOTO_DATA = Object.freeze(${JSON.stringify(records, null, 2)});\n`,
 );
+
+writeHomePhotos(ROOT, records);
+const homePath = join(ROOT, 'index.html');
+if (existsSync(homePath)) {
+  const html = readFileSync(homePath, 'utf8');
+  writeFileSync(homePath, html.replace(/(?<=data-update-count="photography">)\d+/, String(records.length)));
+}
 
 const photographyPath = join(ROOT, 'photography.html');
 const photographyHtml = readFileSync(photographyPath, 'utf8');
