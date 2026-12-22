@@ -1,4 +1,4 @@
-import { PHOTO_DATA } from './photo-data.js';
+import { PHOTO_DATA } from './photo-data.js?v=responsive-1';
 import { bindDialogInteractions, normalizeIndex, onReady } from './ui.js';
 
 let activePhotos = [...PHOTO_DATA];

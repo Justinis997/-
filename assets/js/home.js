@@ -1,4 +1,4 @@
-import { PHOTO_COUNT, LATEST_PHOTOS } from './home-photos.js';
+import { PHOTO_COUNT, LATEST_PHOTOS } from './home-photos.js?v=responsive-1';
 import { ESSAY_DATA } from './essay-data.js';
 import { bindDialogInteractions, normalizeIndex, onReady } from './ui.js';
 
