@@ -8,6 +8,8 @@ let photoEntranceObserver = null;
 let lightboxTransitionId = 0;
 let isLightboxTransitioning = false;
 let queuedLightboxIndex = null;
+const PHOTO_GRID_SIZES = '(max-width: 480px) calc(50vw - 20px), (max-width: 760px) calc(23.5vw - 6px), (max-width: 1180px) calc(15.67vw - 7px), 128px';
+const LIGHTBOX_SIZES = '(max-width: 760px) 52vw, 44vw';
 
 const getElements = () => ({
   grid: document.querySelector('[data-photo-grid]'),
@@ -138,6 +140,10 @@ export function renderGrid(category = '全部', { animate = false, columnCount }
     if (!animate) button.classList.add('photo-card--revealed');
 
     image.src = photo.thumbnailSrc;
+    if (photo.thumbnailSrcSet) {
+      image.srcset = photo.thumbnailSrcSet;
+      image.sizes = PHOTO_GRID_SIZES;
+    }
     image.alt = photo.alt;
     image.loading = 'lazy';
     image.decoding = 'async';
@@ -158,6 +164,10 @@ function renderLightboxPhoto(index, elements) {
   const photo = activePhotos[activeIndex];
 
   elements.image.src = photo.fullSrc;
+  if (photo.fullSrcSet) {
+    elements.image.srcset = photo.fullSrcSet;
+    elements.image.sizes = LIGHTBOX_SIZES;
+  }
   elements.image.alt = photo.alt;
   elements.imageFallback.textContent = photo.title;
   elements.image.parentElement?.classList.remove('is-error');
@@ -179,8 +189,13 @@ function renderLightboxPhoto(index, elements) {
   if (typeof globalThis.Image === 'function' && activePhotos.length > 1) {
     for (const adjacentIndex of [activeIndex - 1, activeIndex + 1]) {
       const normalizedIndex = normalizeIndex(adjacentIndex, activePhotos.length);
+      const adjacent = activePhotos[normalizedIndex];
       const preload = new globalThis.Image();
-      preload.src = activePhotos[normalizedIndex].fullSrc;
+      if (adjacent.fullSrcSet) {
+        preload.srcset = adjacent.fullSrcSet;
+        preload.sizes = LIGHTBOX_SIZES;
+      }
+      preload.src = adjacent.fullSrc;
     }
   }
 }

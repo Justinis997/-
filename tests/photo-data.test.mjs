@@ -28,14 +28,22 @@ test('photo manifest is complete and deployable', () => {
     assert.ok(['光影', '形式', '表面', '风光', '建筑', '陌生人', '生物'].includes(photo.category));
     assert.ok(photo.title.length > 0);
     assert.ok(photo.alt.length > 0);
-    assert.match(photo.thumbnailSrc, /^\.\/assets\/photos\/thumbnails\/.+\.jpg$/);
-    assert.match(photo.fullSrc, /^\.\/assets\/photos\/full\/.+\.jpg$/);
+    assert.match(photo.thumbnailSrc, /^\.\/assets\/photos\/thumbnails\/.+\.webp$/);
+    assert.match(photo.fullSrc, /^\.\/assets\/photos\/full\/.+\.webp$/);
     assert.equal(photo.src, photo.fullSrc);
     assert.ok(Number.isInteger(photo.width) && photo.width > 0);
     assert.ok(Number.isInteger(photo.height) && photo.height > 0);
     assert.equal(photo.src.includes('/Users/'), false);
     assert.equal(existsSync(new URL(`../${photo.thumbnailSrc.replace('./', '')}`, import.meta.url)), true);
     assert.equal(existsSync(new URL(`../${photo.fullSrc.replace('./', '')}`, import.meta.url)), true);
+    for (const sourceSet of [photo.thumbnailSrcSet, photo.fullSrcSet]) {
+      for (const candidate of sourceSet.split(',')) {
+        const url = candidate.trim().split(/\s+/)[0];
+        assert.equal(existsSync(new URL(`../${url.replace('./', '')}`, import.meta.url)), true);
+      }
+    }
+    assert.match(photo.thumbnailSrcSet, /-240\.webp 240w, .*-360\.webp 360w, .*-480\.webp 480w$/);
+    assert.match(photo.fullSrcSet, /-1000\.webp 1000w, .*-1400\.webp 1400w$/);
   }
 });
 
@@ -46,6 +54,9 @@ test('optimized photography assets stay within deployment budgets', () => {
   const total = [...thumbnails, ...full].reduce((sum, file) => sum + statSync(file).size, 0);
   assert.ok(Math.max(...thumbnailSizes) <= 250_000, `largest thumbnail is ${Math.max(...thumbnailSizes)} bytes`);
   assert.ok(total <= 110_000_000, `optimized photo total is ${total} bytes`);
+  const gridThumbnails = PHOTO_DATA.map((photo) => new URL(`../${photo.thumbnailSrc.replace('./', '')}`, import.meta.url));
+  const gridTotal = gridThumbnails.reduce((sum, file) => sum + statSync(file).size, 0);
+  assert.ok(gridTotal <= 6_000_000, `360px grid thumbnails total is ${gridTotal} bytes`);
 });
 
 test('dated photos are newest first and undated photos come last', () => {

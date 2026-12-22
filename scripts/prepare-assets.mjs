@@ -11,6 +11,9 @@ const ROOT = process.env.ASSET_OUTPUT_ROOT || PROJECT_ROOT;
 const SOURCE = process.env.ASSET_SOURCE_ROOT || join(PROJECT_ROOT, '参考');
 const CATEGORIES = ['光影', '形式', '表面', '风光', '建筑', '陌生人', '生物'];
 const IMAGE_EXTENSIONS = new Set(['.png', '.jpg', '.jpeg', '.heic']);
+const THUMBNAIL_WIDTHS = [240, 360, 480];
+const FULL_WIDTHS = [1000, 1400];
+const PHOTO_GRID_SIZES = '(max-width: 480px) calc(50vw - 20px), (max-width: 760px) calc(23.5vw - 6px), (max-width: 1180px) calc(15.67vw - 7px), 128px';
 const bundledHeifConvert = join(dirname(process.execPath), '..', '..', 'bin', 'override', 'heif-convert');
 const heifConvert = existsSync(bundledHeifConvert) ? bundledHeifConvert : 'heif-convert';
 
@@ -74,19 +77,26 @@ for (const category of CATEGORIES) {
     const sourceFile = join(sourceDir, name);
     const title = basename(name, extname(name));
     const id = slugify(`${category}-${title}`);
-    const thumbnailFile = join(thumbnailDir, `${id}.jpg`);
     const fullFile = join(fullDir, `${id}.jpg`);
     makeJpeg(sourceFile, fullFile, 1400, 68);
     const { width, height } = readDimensions(fullFile);
-    const thumbnailSrc = `./${relative(ROOT, thumbnailFile).split('\\').join('/')}`;
-    const fullSrc = `./${relative(ROOT, fullFile).split('\\').join('/')}`;
+    const thumbnailBase = `./${relative(ROOT, join(thumbnailDir, id)).split('\\').join('/')}`;
+    const fullBase = `./${relative(ROOT, join(fullDir, id)).split('\\').join('/')}`;
+    const thumbnailSrc = `${thumbnailBase}-360.webp`;
+    const thumbnailSrcSet = THUMBNAIL_WIDTHS
+      .map((size) => `${thumbnailBase}-${size}.webp ${size}w`).join(', ');
+    const fullSrc = `${fullBase}-${FULL_WIDTHS.at(-1)}.webp`;
+    const fullSrcSet = FULL_WIDTHS
+      .map((size) => `${fullBase}-${size}.webp ${size}w`).join(', ');
     records.push({
       id,
       title,
       category,
       date: readCreation(sourceFile),
       thumbnailSrc,
+      thumbnailSrcSet,
       fullSrc,
+      fullSrcSet,
       src: fullSrc,
       width,
       height,
@@ -98,6 +108,15 @@ for (const category of CATEGORIES) {
 execFileSync(resolvePythonBin(), [
   join(PROJECT_ROOT, 'scripts/make-thumbnails.py'), join(ROOT, 'assets/photos'),
 ]);
+
+for (const folder of ['full', 'thumbnails']) {
+  for (const category of CATEGORIES) {
+    const directory = join(ROOT, 'assets/photos', folder, category);
+    for (const name of readdirSync(directory).filter((item) => item.endsWith('.jpg'))) {
+      rmSync(join(directory, name), { force: true });
+    }
+  }
+}
 
 records.sort((a, b) => {
   if (a.date && b.date) return b.date.localeCompare(a.date);
@@ -125,7 +144,7 @@ if (!/<!-- PHOTO_GRID_START -->[\s\S]*?<!-- PHOTO_GRID_END -->/.test(photography
 }
 const staticGrid = records.map((photo) => [
   `      <a class="photo-card" id="${photo.id}" data-photo-id="${photo.id}" href="${photo.fullSrc}" aria-label="打开摄影作品完整图：${escapeHtml(photo.title)}">`,
-  `        <img src="${photo.thumbnailSrc}" alt="${escapeHtml(photo.alt)}" width="${photo.width}" height="${photo.height}" loading="lazy" decoding="async">`,
+  `        <img src="${photo.thumbnailSrc}" srcset="${photo.thumbnailSrcSet}" sizes="${PHOTO_GRID_SIZES}" alt="${escapeHtml(photo.alt)}" width="${photo.width}" height="${photo.height}" loading="lazy" decoding="async">`,
   `        <span class="photo-fallback" aria-hidden="true">${escapeHtml(photo.title)}</span>`,
   '      </a>',
 ].join('\n')).join('\n');

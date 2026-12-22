@@ -204,8 +204,9 @@ test('photography page pre-renders all 217 accessible thumbnail links', () => {
   const cards = [...html.matchAll(/<a class="photo-card"[\s\S]*?<\/a>/g)];
   assert.equal(cards.length, 217);
   for (const card of cards) {
-    assert.match(card[0], /href="\.\/assets\/photos\/full\/[^"]+\.jpg"/);
-    assert.match(card[0], /<img src="\.\/assets\/photos\/thumbnails\/[^"]+\.jpg"/);
+    assert.match(card[0], /href="\.\/assets\/photos\/full\/[^"]+\.webp"/);
+    assert.match(card[0], /<img src="\.\/assets\/photos\/thumbnails\/[^"]+\.webp" srcset="[^"]+" sizes="[^"]+"/);
+    assert.match(card[0], /loading="lazy"/);
     assert.match(card[0], /<span class="photo-fallback"[^>]*>[^<]+<\/span>/);
   }
   assert.doesNotMatch(html, /请启用 JavaScript/);
@@ -229,6 +230,11 @@ test('every local src and href target exists', () => {
     const references = [...html.matchAll(/(?:src|href)="([^"]+)"/g)]
       .map((match) => match[1])
       .filter((reference) => reference.startsWith('./'));
+    for (const sourceSet of html.matchAll(/srcset="([^"]+)"/g)) {
+      for (const candidate of sourceSet[1].split(',')) {
+        references.push(candidate.trim().split(/\s+/)[0]);
+      }
+    }
     for (const reference of references) {
       assert.equal(existsSync(localTarget(reference)), true, `${page}: ${reference}`);
     }

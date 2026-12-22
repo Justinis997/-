@@ -16,10 +16,10 @@
 
 重新生成网页图片、静态摄影网格和摄影清单前，请确认当前为 macOS 环境并可用系统自带的 `sips`；HEIC 源图还需要 `heif-convert`。同时需安装 Python 3 与 Pillow（需支持 WebP，用于生成肖像和缩略图）。
 
-摄影源图保持在 `参考/photos/`，部署副本统一为 JPEG：
+摄影源图保持在 `参考/photos/`，部署副本统一为 WebP：
 
-- `assets/photos/thumbnails/`：最长边 560px、质量 70，去除拍摄元数据，用于首页和摄影网格。
-- `assets/photos/full/`：最长边 1400px、质量 68，用于灯箱和无 JavaScript 时的完整图链接。
+- `assets/photos/thumbnails/`：宽 240 / 360 / 480px 三档响应式缩略图、质量 70，去除拍摄元数据，用于首页和摄影网格。
+- `assets/photos/full/`：宽 1000 / 1400px 两档灯箱图、质量 72，用于灯箱和无 JavaScript 时的完整图链接。
 
 脚本每次重建上述两个部署目录，并同步更新 `assets/js/photo-data.js`、首页精简清单 `assets/js/home-photos.js` 与 `photography.html` 标记区间内的 217 张静态网格；不会修改 `参考/` 源文件。
 

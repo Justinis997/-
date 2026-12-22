@@ -7,6 +7,11 @@ const hierarchyClasses = [
   'latest-photo--secondary',
   'latest-photo--tertiary',
 ];
+const latestPhotoSizes = [
+  '(max-width: 640px) 92vw, 37vw',
+  '(max-width: 640px) 92vw, 22vw',
+  '(max-width: 640px) 92vw, 15vw',
+];
 
 let latestPhotos = [];
 let activePhotoIndex = 0;
@@ -135,6 +140,10 @@ export function renderLatestPhotos(photos) {
       image.alt = photo.alt;
       image.loading = 'lazy';
       image.src = photo.thumbnailSrc;
+      if (photo.thumbnailSrcSet) {
+        image.srcset = photo.thumbnailSrcSet;
+        image.sizes = latestPhotoSizes[index] ?? latestPhotoSizes[0];
+      }
 
       const fallback = document.createElement('span');
       fallback.className = 'photo-fallback';
